@@ -1,0 +1,18 @@
+# Arquivos compilados Java
+*.class
+bin/
+out/
+target/
+
+# IDEs e editores
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+03-sistema-crud/bin/
