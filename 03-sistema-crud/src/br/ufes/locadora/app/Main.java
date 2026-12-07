@@ -53,6 +53,7 @@ public class Main {
                 }
             } catch (Exception e) {
                 System.err.println("Erro na operação: " + e.getMessage());
+                e.printStackTrace();
             }
         }
         sc.close();
@@ -62,39 +63,160 @@ public class Main {
         Cliente c = new Cliente();
         System.out.println("\n--- Novo Cliente ---");
         System.out.print("Nome completo: ");
-        c.setNomeCliente(sc.nextLine());
-        System.out.print("CPF (11 dígitos): ");
-        c.setNuCpf(sc.nextLine());
-        System.out.print("RG: ");
-        c.setNuRg(sc.nextLine());
-        c.setDtNascimento(lerDataBr("Data de nascimento (DD/MM/AAAA): "));
-        System.out.print("Telefone com DDD (11 dígitos): ");
-        c.setNuTelefone(sc.nextLine());
-        System.out.print("E-mail: ");
-        c.setDsEmail(sc.nextLine());
-        System.out.print("Número CNH (11 dígitos): ");
-        c.setNuCnh(sc.nextLine());
-        System.out.print("Categoria CNH (B, C, D, E, AB, AC, AD, AE): ");
-        c.setTpCategoriaCnh(sc.nextLine().toUpperCase());
-        c.setDtValidadeCnh(lerDataBr("Validade CNH (DD/MM/AAAA): "));
-        c.setDtPrimeiraHabilitacao(lerDataBr("Data 1ª Habilitação (DD/MM/AAAA): "));
+        String nome;
+        do {
+            nome = sc.nextLine().trim();
+            if (nome.isEmpty()) {
+                System.out.println("Nome obrigatório! Digite novamente.");
+            }
+        } while (nome.isEmpty());
+        c.setNomeCliente(nome);
 
+        System.out.print("CPF (11 dígitos): ");
+        String cpf;
+        do {
+            cpf = sc.nextLine().trim();
+            if (!cpf.matches("\\d{11}")) {
+                System.out.println("CPF inválido! Digite exatamente 11 números.");
+            }
+        } while (!cpf.matches("\\d{11}"));
+        c.setNuCpf(cpf);
+        System.out.print("RG: ");
+        String rg;
+        do {
+            rg = sc.nextLine().trim();
+            if (rg.isEmpty() || rg.length() > 14) {
+                System.out.println("RG inválido! Informe um RG com até 14 caracteres.");
+            }
+        } while (rg.isEmpty() || rg.length() > 14);
+        c.setNuRg(rg);
+        Date nascimento;
+        do {
+            nascimento = lerDataBr("Data de nascimento (DD/MM/AAAA): ");
+            if (!nascimento.toLocalDate().isBefore(LocalDate.now())) {
+                System.out.println("Data de nascimento inválida! Informe uma data anterior a hoje.");
+            }
+        } while (!nascimento.toLocalDate().isBefore(LocalDate.now()));
+
+        c.setDtNascimento(nascimento);
+        System.out.print("Telefone com DDD (11 dígitos): ");
+        String telefone;
+        do {
+            telefone = sc.nextLine().trim();
+            if (!telefone.matches("\\d{11}")) {
+                System.out.println("Telefone inválido! Digite exatamente 11 números.");
+            }
+        } while (!telefone.matches("\\d{11}"));
+        c.setNuTelefone(telefone);
+        System.out.print("E-mail: ");
+        String email;
+        do {
+            email = sc.nextLine().trim();
+            if (!email.isEmpty() && !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
+                System.out.println("E-mail inválido! Digite um endereço válido ou deixe vazio.");
+            }
+        } while (!email.isEmpty() && !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"));
+        c.setDsEmail(email.isEmpty() ? null : email);
+        System.out.print("Número CNH (11 dígitos): ");
+        String cnh;
+        do {
+            cnh = sc.nextLine().trim();
+            if (!cnh.matches("\\d{11}")) {
+                System.out.println("CNH inválida! Digite exatamente 11 números.");
+            }
+        } while (!cnh.matches("\\d{11}"));
+        c.setNuCnh(cnh);
+        System.out.print("Categoria CNH (B, C, D, E, AB, AC, AD, AE): ");
+        String categoria;
+        do {
+            categoria = sc.nextLine().trim().toUpperCase();
+            if (!List.of("B", "C", "D", "E", "AB", "AC", "AD", "AE").contains(categoria)) {
+                System.out.println("Categoria inválida! Informe B, C, D, E, AB, AC, AD ou AE.");
+            }
+        } while (!List.of("B", "C", "D", "E", "AB", "AC", "AD", "AE").contains(categoria));
+        c.setTpCategoriaCnh(categoria);
+        c.setDtValidadeCnh(lerDataBr("Validade CNH (DD/MM/AAAA): "));
+
+        Date primeiraHabilitacao;
+        do {
+            primeiraHabilitacao = lerDataBr("Data 1ª Habilitação (DD/MM/AAAA): ");
+
+            if (!primeiraHabilitacao.toLocalDate().isAfter(nascimento.toLocalDate())) {
+                System.out.println("Data inválida! A primeira habilitação deve ser posterior ao nascimento.");
+            }
+        } while (!primeiraHabilitacao.toLocalDate().isAfter(nascimento.toLocalDate()));
+
+        c.setDtPrimeiraHabilitacao(primeiraHabilitacao);
         System.out.println("--- Endereço ---");
         System.out.print("Logradouro: ");
-        String log = sc.nextLine();
+        String log;
+        do {
+            log = sc.nextLine().trim();
+            if (log.isEmpty() || log.length() > 100) {
+                System.out.println("Logradouro inválido! Informe um texto de 1 a 100 caracteres.");
+            }
+        } while (log.isEmpty() || log.length() > 100);
         System.out.print("Número: ");
-        String num = sc.nextLine();
+        String num;
+        do {
+            num = sc.nextLine().trim();
+            if (num.isEmpty() || num.length() > 10) {
+                System.out.println("Número inválido! Informe de 1 a 10 caracteres.");
+            }
+        } while (num.isEmpty() || num.length() > 10);
         System.out.print("Complemento (opcional): ");
-        String comp = sc.nextLine();
-        if (comp.isBlank()) comp = null;
+        String comp = sc.nextLine().trim();
+
+        if (comp.length() > 50) {
+            do {
+                System.out.println("Complemento inválido! Informe até 50 caracteres ou deixe vazio.");
+                System.out.print("Complemento: ");
+                comp = sc.nextLine().trim();
+            } while (comp.length() > 50);
+        }
+
+        if (comp.isEmpty()) {
+            comp = null;
+        }
         System.out.print("Bairro: ");
-        String bairro = sc.nextLine();
+        String bairro;
+        do {
+            bairro = sc.nextLine().trim();
+            if (bairro.isEmpty() || bairro.length() > 60) {
+                System.out.println("Bairro inválido! Informe de 1 a 60 caracteres.");
+            }
+        } while (bairro.isEmpty() || bairro.length() > 60);
         System.out.print("Cidade: ");
-        String cidade = sc.nextLine();
+        String cidade;
+        do {
+            cidade = sc.nextLine().trim();
+            if (cidade.isEmpty() || cidade.length() > 60) {
+                System.out.println("Cidade inválida! Informe de 1 a 60 caracteres.");
+            }
+        } while (cidade.isEmpty() || cidade.length() > 60);
         System.out.print("UF (2 letras): ");
-        String uf = sc.nextLine().toUpperCase();
+        String uf;
+        List<String> ufs = List.of(
+                "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
+                "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR",
+                "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
+                "SP", "SE", "TO"
+        );
+
+        do {
+            uf = sc.nextLine().trim().toUpperCase();
+            if (!ufs.contains(uf)) {
+                System.out.println("UF inválida! Informe a sigla de um estado brasileiro.");
+            }
+        } while (!ufs.contains(uf));
         System.out.print("CEP (8 dígitos): ");
-        String cep = sc.nextLine();
+        String cep;
+        do {
+            cep = sc.nextLine().trim();
+            if (!cep.matches("\\d{8}")) {
+                System.out.println("CEP inválido! Digite exatamente 8 números.");
+            }
+        } while (!cep.matches("\\d{8}"));
 
         c.setEndereco(new Endereco(log, num, comp, bairro, cidade, uf, cep));
         clienteDAO.inserir(c);
@@ -114,72 +236,153 @@ public class Main {
     }
 
     private static void buscarPorId() throws SQLException {
-    System.out.print("\nInforme o ID do cliente: ");
-    int id = lerInteiro();
-    Cliente c = clienteDAO.buscarPorId(id);
-    if (c == null) {
-        System.out.println("Cliente não encontrado.");
-        return;
+        System.out.print("\nInforme o ID do cliente: ");
+        int id = lerInteiro();
+        Cliente c = clienteDAO.buscarPorId(id);
+        if (c == null) {
+            System.out.println("Cliente não encontrado.");
+            return;
+        }
+        exibirDetalhes(c);
     }
-    exibirDetalhes(c);
-}
 
-private static void atualizar() throws SQLException {
-    System.out.print("\nInforme o ID do cliente que deseja atualizar: ");
-    int id = lerInteiro();
-    Cliente c = clienteDAO.buscarPorId(id);
-    if (c == null) {
-        System.out.println("Cliente não encontrado.");
-        return;
-    }
-    System.out.println("Editando: " + c.getNomeCliente() + " (ID: " + c.getIdCliente() + ")");
-    System.out.print("Novo telefone (" + c.getNuTelefone() + "): ");
-    String tel = sc.nextLine();
-    if (!tel.isBlank()) c.setNuTelefone(tel);
+    private static void atualizar() throws SQLException {
+        System.out.print("\nInforme o ID do cliente que deseja atualizar: ");
+        int id = lerInteiro();
+        Cliente c = clienteDAO.buscarPorId(id);
+        if (c == null) {
+            System.out.println("Cliente não encontrado.");
+            return;
+        }
+        System.out.println("Editando: " + c.getNomeCliente() + " (ID: " + c.getIdCliente() + ")");
+        System.out.print("Novo telefone (" + c.getNuTelefone() + "): ");
+        String tel;
+        do {
+            tel = sc.nextLine().trim();
+            if (!tel.isEmpty() && !tel.matches("\\d{11}")) {
+                System.out.println("Telefone inválido! Digite exatamente 11 números ou pressione Enter para manter o atual.");
+            }
+        } while (!tel.isEmpty() && !tel.matches("\\d{11}"));
 
-    System.out.print("Novo e-mail (" + c.getDsEmail() + "): ");
-    String email = sc.nextLine();
-    if (!email.isBlank()) c.setDsEmail(email);
+        if (!tel.isEmpty()) {
+            c.setNuTelefone(tel);
+        }
 
-    Endereco e = c.getEndereco();
-    System.out.print("Novo logradouro (" + e.getDsLogradouro() + "): ");
-    String log = sc.nextLine();
-    if (!log.isBlank()) e.setDsLogradouro(log);
+        System.out.print("Novo e-mail (" + c.getDsEmail() + "): ");
+        String email;
+        do {
+            email = sc.nextLine().trim();
 
-    System.out.print("Novo número (" + e.getNuLogradouro() + "): ");
-    String num = sc.nextLine();
-    if (!num.isBlank()) e.setNuLogradouro(num);
+            if (!email.isEmpty() && (email.length() > 100 ||
+                    !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"))) {
+                System.out.println("E-mail inválido! Digite um endereço válido com até 100 caracteres ou pressione Enter para manter o atual.");
+            }
+        } while (!email.isEmpty() && (email.length() > 100 ||
+                !email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")));
 
-    System.out.print("Novo bairro (" + e.getNomeBairro() + "): ");
-    String bairro = sc.nextLine();
-    if (!bairro.isBlank()) e.setNomeBairro(bairro);
+        if (!email.isEmpty()) {
+            c.setDsEmail(email);
+        }
 
-    System.out.print("Nova cidade (" + e.getNomeCidade() + "): ");
-    String cidade = sc.nextLine();
-    if (!cidade.isBlank()) e.setNomeCidade(cidade);
+        Endereco e = c.getEndereco();
+        System.out.print("Novo logradouro (" + e.getDsLogradouro() + "): ");
+        String log;
+        do {
+            log = sc.nextLine().trim();
+            if (!log.isEmpty() && log.length() > 100) {
+                System.out.println("Logradouro inválido! Informe até 100 caracteres ou pressione Enter para manter o atual.");
+            }
+        } while (!log.isEmpty() && log.length() > 100);
 
-    System.out.print("Nova UF (" + e.getSgUf() + "): ");
-    String uf = sc.nextLine().toUpperCase();
-    if (!uf.isBlank()) e.setSgUf(uf);
+        if (!log.isEmpty()) {
+            e.setDsLogradouro(log);
+        }
 
-    System.out.print("Novo CEP (" + e.getNuCep() + "): ");
-    String cep = sc.nextLine();
-    if (!cep.isBlank()) e.setNuCep(cep);
+        System.out.print("Novo número (" + e.getNuLogradouro() + "): ");
+        String num;
+        do {
+            num = sc.nextLine().trim();
+            if (!num.isEmpty() && num.length() > 10) {
+                System.out.println("Número inválido! Informe até 10 caracteres ou pressione Enter para manter o atual.");
+            }
+        } while (!num.isEmpty() && num.length() > 10);
 
-    if (clienteDAO.atualizarContatoEEndereco(c)) {
-        System.out.println("Dados atualizados com sucesso!");
-    }
-}
+        if (!num.isEmpty()) {
+            e.setNuLogradouro(num);
+        }
 
-private static int lerInteiro() {
-    while (true) {
-        try {
-            return Integer.parseInt(sc.nextLine().trim());
-        } catch (NumberFormatException e) {
-            System.out.print("Digite um número inteiro válido: ");
+        System.out.print("Novo bairro (" + e.getNomeBairro() + "): ");
+        String bairro;
+        do {
+            bairro = sc.nextLine().trim();
+            if (!bairro.isEmpty() && bairro.length() > 60) {
+                System.out.println("Bairro inválido! Informe até 60 caracteres ou pressione Enter para manter o atual.");
+            }
+        } while (!bairro.isEmpty() && bairro.length() > 60);
+
+        if (!bairro.isEmpty()) {
+            e.setNomeBairro(bairro);
+        }
+
+        System.out.print("Nova cidade (" + e.getNomeCidade() + "): ");
+        String cidade;
+        do {
+            cidade = sc.nextLine().trim();
+            if (!cidade.isEmpty() && cidade.length() > 60) {
+                System.out.println("Cidade inválida! Informe até 60 caracteres ou pressione Enter para manter a atual.");
+            }
+        } while (!cidade.isEmpty() && cidade.length() > 60);
+
+        if (!cidade.isEmpty()) {
+            e.setNomeCidade(cidade);
+        }
+
+        System.out.print("Nova UF (" + e.getSgUf() + "): ");
+        String uf;
+        List<String> ufs = List.of(
+                "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES",
+                "GO", "MA", "MT", "MS", "MG", "PA", "PB", "PR",
+                "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC",
+                "SP", "SE", "TO"
+        );
+
+        do {
+            uf = sc.nextLine().trim().toUpperCase();
+            if (!uf.isEmpty() && !ufs.contains(uf)) {
+                System.out.println("UF inválida! Informe uma sigla válida ou pressione Enter para manter a atual.");
+            }
+        } while (!uf.isEmpty() && !ufs.contains(uf));
+
+        if (!uf.isEmpty()) {
+            e.setSgUf(uf);
+        }
+
+        System.out.print("Novo CEP (" + e.getNuCep() + "): ");
+        String cep;
+        do {
+            cep = sc.nextLine().trim();
+            if (!cep.isEmpty() && !cep.matches("\\d{8}")) {
+                System.out.println("CEP inválido! Digite exatamente 8 números ou pressione Enter para manter o atual.");
+            }
+        } while (!cep.isEmpty() && !cep.matches("\\d{8}"));
+
+        if (!cep.isEmpty()) {
+            e.setNuCep(cep);
+        }
+        if (clienteDAO.atualizarContatoEEndereco(c)) {
+            System.out.println("Dados atualizados com sucesso!");
         }
     }
-}
+
+    private static int lerInteiro() {
+        while (true) {
+            try {
+                return Integer.parseInt(sc.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.print("Digite um número inteiro válido: ");
+            }
+        }
+    }
     private static void excluir() throws SQLException {
         System.out.print("\nInforme o ID do cliente para exclusão: ");
         int id = Integer.parseInt(sc.nextLine());
@@ -223,7 +426,7 @@ private static int lerInteiro() {
         return data.toLocalDate().format(FORMATO_BR);
     }
 
-    
+
     private static String mascararCpf(String cpf) {
         if (cpf == null || cpf.length() != 11) return cpf;
         return "***." + cpf.substring(3, 6) + "." + cpf.substring(6, 9) + "-**";
